@@ -5,6 +5,7 @@ USE moup;
 SET FOREIGN_KEY_CHECKS = 0;
 TRUNCATE TABLE work_routine_mappings;
 TRUNCATE TABLE works;
+TRUNCATE TABLE routine_task_completions;
 TRUNCATE TABLE routine_tasks;
 TRUNCATE TABLE routines;
 TRUNCATE TABLE salaries;
@@ -15,18 +16,19 @@ TRUNCATE TABLE admin_alarm_user_mappings;
 TRUNCATE TABLE admin_alarms;
 TRUNCATE TABLE social_tokens;
 TRUNCATE TABLE user_tokens;
+TRUNCATE TABLE fcm_tokens;
 TRUNCATE TABLE users;
 SET FOREIGN_KEY_CHECKS = 1;
 
 -- =====================================
 -- 1) USERS
 -- =====================================
-INSERT INTO users (provider, provider_id, username, nickname, role, profile_img, is_deleted, deleted_at, fcm_token) VALUES
-                                                                                                                        ('LOGIN_GOOGLE', '100000000000000000001', '관리자', '관리자', 'ROLE_ADMIN', 'https://example.com/profile1.jpg', 0, NULL, 'fcm_token_admin'),
-                                                                                                                        ('LOGIN_APPLE', '000001.a1b2c3d4e5f6.0001', '박사장', '홍대점주', 'ROLE_OWNER', 'https://example.com/profile2.jpg', 0, NULL, 'fcm_token_owner_park'),
-                                                                                                                        ('LOGIN_GOOGLE', '100000000000000000002', '최알바', '성실알바최씨', 'ROLE_WORKER', 'https://example.com/profile3.jpg', 0, NULL, 'fcm_token_worker_choi'),
-                                                                                                                        ('LOGIN_GOOGLE', '100000000000000000003', '이알바', '주말알바이씨', 'ROLE_WORKER', 'https://example.com/profile4.jpg', 0, NULL, NULL),
-                                                                                                                        ('LOGIN_APPLE', '000002.f6e5d4c3b2a1.0002', '강알바', '미소알바강씨', 'ROLE_WORKER', 'https://example.com/profile5.jpg', 0, NULL, 'fcm_token_worker_kang');
+INSERT INTO users (provider, provider_id, username, nickname, role, profile_img, is_deleted, deleted_at) VALUES
+                                                                                                             ('LOGIN_GOOGLE', '100000000000000000001', '관리자', '관리자', 'ROLE_ADMIN', 'https://example.com/profile1.jpg', 0, NULL),
+                                                                                                             ('LOGIN_APPLE', '000001.a1b2c3d4e5f6.0001', '박사장', '홍대점주', 'ROLE_OWNER', 'https://example.com/profile2.jpg', 0, NULL),
+                                                                                                             ('LOGIN_GOOGLE', '100000000000000000002', '최알바', '성실알바최씨', 'ROLE_WORKER', 'https://example.com/profile3.jpg', 0, NULL),
+                                                                                                             ('LOGIN_GOOGLE', '100000000000000000003', '이알바', '주말알바이씨', 'ROLE_WORKER', 'https://example.com/profile4.jpg', 0, NULL),
+                                                                                                             ('LOGIN_APPLE', '000002.f6e5d4c3b2a1.0002', '강알바', '미소알바강씨', 'ROLE_WORKER', 'https://example.com/profile5.jpg', 0, NULL);
 
 -- 변수명 명확화 (관리자, 사장 구분)
 SET @u_admin = 1;
@@ -51,6 +53,13 @@ INSERT INTO user_tokens (user_id, refresh_token, expiry_date, created_at) VALUES
                                                                               (@u_choi_worker, 'jwt_refresh_token_example_user3', DATE_ADD(NOW(), INTERVAL 14 DAY), NOW()),
                                                                               (@u_lee_worker, 'jwt_refresh_token_example_user4', DATE_ADD(NOW(), INTERVAL 14 DAY), NOW()),
                                                                               (@u_kang_worker, 'jwt_refresh_token_example_user5', DATE_ADD(NOW(), INTERVAL 14 DAY), NOW());
+
+-- FCM 등록 토큰은 users.fcm_token에서 fcm_tokens 표로 옮겼다 (899855c). 이알바는 토큰이 없다.
+INSERT INTO fcm_tokens (user_id, token) VALUES
+                                            (@u_admin, 'fcm_token_admin'),
+                                            (@u_owner_park, 'fcm_token_owner_park'),
+                                            (@u_choi_worker, 'fcm_token_worker_choi'),
+                                            (@u_kang_worker, 'fcm_token_worker_kang');
 
 -- =====================================
 -- 3) WORKPLACES
